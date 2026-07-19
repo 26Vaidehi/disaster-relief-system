@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Request Help{% endblock %}
+{% block content %}
+    <h2>Request Emergency Help</h2>
+    <p id="location-status">📍 Getting your location...</p>
+    <form method="POST" id="help-form" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" id="submit-btn" disabled>Submit Request</button>
+    </form>
+
+    <script>
+        const statusText = document.getElementById('location-status');
+        const submitBtn = document.getElementById('submit-btn');
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                document.getElementById('id_latitude').value = position.coords.latitude;
+                document.getElementById('id_longitude').value = position.coords.longitude;
+                statusText.textContent = '✅ Location captured successfully!';
+                submitBtn.disabled = false;
+            }, function(error) {
+                statusText.textContent = '⚠️ Could not get location.';
+            });
+        }
+    </script>
+{% endblock %}

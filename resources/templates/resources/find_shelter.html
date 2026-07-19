@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Find Shelter{% endblock %}
+{% block content %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>#map { height: 400px; width: 100%; margin-top: 15px; border-radius: 8px; }</style>
+
+    <h2>Find Nearest Shelter</h2>
+    <p id="status">📍 Getting your location...</p>
+    <div id="map"></div>
+    <h3>Nearest Shelters</h3>
+    <div id="shelter-list"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const shelters = JSON.parse('{{ shelters_json|escapejs }}');
+        const statusText = document.getElementById('status');
+        const listDiv = document.getElementById('shelter-list');
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) ** 2 +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) ** 2;
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const userLat = position.coords.latitude;
+                const userLon = position.coords.longitude;
+                statusText.textContent = '✅ Location found!';
+                const map = L.map('map').setView([userLat, userLon], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+                L.marker([userLat, userLon]).addTo(map).bindPopup('📍 You are here').openPopup();
+                shelters.forEach(s => { s.distance = calculateDistance(userLat, userLon, s.latitude, s.longitude); });
+                shelters.sort((a, b) => a.distance - b.distance);
+                shelters.forEach(s => {
+                    L.marker([s.latitude, s.longitude]).addTo(map)
+                        .bindPopup(`🏠 ${s.name} (${s.distance.toFixed(1)} km away)`);
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `<strong>${s.name}</strong> — ${s.distance.toFixed(1)} km away<br>${s.address}<br>Capacity: ${s.capacity}`;
+                    listDiv.appendChild(card);
+                });
+            }, function(error) { statusText.textContent = '⚠️ Could not get location.'; });
+        }
+    </script>
+{% endblock %}

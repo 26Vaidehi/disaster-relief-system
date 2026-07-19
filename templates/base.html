@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Disaster Relief System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0B1220;
+            --navy-2: #16213E;
+            --orange: #FF6B35;
+            --orange-dark: #E5502A;
+            --green: #2ECC71;
+            --amber: #FFC93C;
+            --red: #E74C3C;
+            --blue: #3B82F6;
+            --paper: #F7F8FA;
+            --ink: #1B1F27;
+            --muted: #6B7280;
+            --line: #E2E5EA;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+    font-family: 'Inter', Arial, sans-serif;
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(rgba(11,18,32,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11,18,32,0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+.hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+.hero::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 10px;
+    background: repeating-linear-gradient(
+        45deg,
+        var(--orange), var(--orange) 8px,
+        var(--navy) 8px, var(--navy) 16px
+    );
+}
+.hero h2 { color: white; margin-bottom: 4px; }
+.hero p { color: #B8C2D9; font-size: 0.92rem; margin: 0; }
+.hero .role-badge { margin-bottom: 10px; }
+        h2, h3 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--navy);
+        }
+        h2 { font-size: 1.7rem; margin-bottom: 18px; }
+        h3 { font-size: 1.1rem; margin: 20px 0 12px; color: var(--orange-dark); }
+
+        nav {
+            background: var(--navy);
+            color: white;
+            padding: 16px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--orange);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        nav .brand {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 600;
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        nav .brand span {
+            color: var(--orange);
+        }
+        nav a {
+            color: #cfd6e6;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: 500;
+            font-size: 0.92rem;
+            letter-spacing: 0.02em;
+            transition: color 0.15s;
+        }
+        nav a:hover { color: white; }
+        nav button {
+            background: none;
+            border: none;
+            color: #cfd6e6;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.92rem;
+            font-family: 'Inter', sans-serif;
+            padding: 0;
+            margin-left: 18px;
+        }
+        nav button:hover { color: white; }
+
+        .container {
+            max-width: 760px;
+            margin: 40px auto;
+            background: white;
+            padding: 34px 38px;
+            border-radius: 4px;
+            border: 1px solid var(--line);
+            box-shadow: 0 1px 3px rgba(11,18,32,0.06);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            margin: 6px 0 16px;
+            border: 1.5px solid var(--line);
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            background: var(--paper);
+            transition: border-color 0.15s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--orange);
+            background: white;
+        }
+        label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+        button, .btn {
+            background: var(--orange);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            text-decoration: none;
+            display: inline-block;
+            margin: 4px 6px 4px 0;
+            transition: background 0.15s, transform 0.1s;
+        }
+        button:hover, .btn:hover { background: var(--orange-dark); }
+        button:active, .btn:active { transform: translateY(1px); }
+        button:disabled { background: #C4C9D2; cursor: not-allowed; }
+        button:focus-visible, .btn:focus-visible, a:focus-visible {
+            outline: 2px solid var(--navy);
+            outline-offset: 2px;
+        }
+
+        .messages { list-style: none; margin-bottom: 18px; }
+        .messages li {
+            background: #EAFAF1;
+            border-left: 4px solid var(--green);
+            color: #146C43;
+            padding: 12px 14px;
+            border-radius: 3px;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+        }
+
+        .card {
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--navy-2);
+            border-radius: 3px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            background: var(--paper);
+        }
+        .card p { margin: 4px 0; font-size: 0.93rem; }
+        .card img { max-width: 100%; border-radius: 3px; margin: 8px 0; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+        th {
+            background: var(--navy);
+            color: white;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+        }
+        tr:hover td { background: #F0F2F5; }
+
+        /* Dispatch-style status chips — signature element */
+        .status-PENDING, .status-ACCEPTED, .status-RESOLVED {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 3px;
+            letter-spacing: 0.03em;
+        }
+        .status-PENDING { background: #FFF6DD; color: #92660A; border: 1px solid var(--amber); }
+        .status-ACCEPTED { background: #E9F1FF; color: #1D4ED8; border: 1px solid var(--blue); }
+        .status-RESOLVED { background: #E9FAF0; color: #15803D; border: 1px solid var(--green); }
+
+        .role-badge {
+            display: inline-block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--orange-dark);
+            background: #FFF1EB;
+            border: 1px solid var(--orange);
+            padding: 3px 10px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        p a { color: var(--orange-dark); font-weight: 600; text-decoration: none; }
+        p a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            .container { margin: 20px 12px; padding: 22px 20px; }
+            nav { padding: 14px 18px; }
+            nav a, nav button { margin-left: 12px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="brand">🆘 Disaster<span>Relief</span></div>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'home' %}">Dashboard</a>
+                <form method="POST" action="{% url 'logout' %}" style="display:inline">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>

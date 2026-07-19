@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Add Shelter{% endblock %}
+{% block content %}
+    <h2>Add Temporary Shelter</h2>
+    <p id="location-status">📍 Getting your location...</p>
+    <form method="POST" id="shelter-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" id="submit-btn" disabled>Add Shelter</button>
+    </form>
+    <script>
+        const statusText = document.getElementById('location-status');
+        const submitBtn = document.getElementById('submit-btn');
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                document.getElementById('id_latitude').value = position.coords.latitude;
+                document.getElementById('id_longitude').value = position.coords.longitude;
+                statusText.textContent = '✅ Location captured!';
+                submitBtn.disabled = false;
+            }, function(error) {
+                statusText.textContent = '⚠️ Could not get location.';
+            });
+        }
+    </script>
+{% endblock %}

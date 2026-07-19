@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}My Rescues{% endblock %}
+{% block content %}
+    <h2>My Accepted Rescues</h2>
+    {% for r in requests %}
+        {% if r.status == 'ACCEPTED' %}
+        <div class="card accepted-request" data-request-id="{{ r.id }}">
+        {% else %}
+        <div class="card">
+        {% endif %}
+            <p><strong>{{ r.disaster_type }}</strong> — {{ r.victim.username }}</p>
+            <p>{{ r.description }}</p>
+            {% if r.weather %}
+    <p>🌦️ <strong>{{ r.weather.temp }}°C</strong>, {{ r.weather.condition }}
+        <img src="https://openweathermap.org/img/wn/{{ r.weather.icon }}.png" style="height:24px; vertical-align:middle;">
+    </p>
+{% else %}
+    <p style="color:#999; font-size:0.85rem;">Weather data unavailable</p>
+{% endif %}
+            {% if r.image %}
+                <img src="{{ r.image.url }}" style="max-width:250px;">
+            {% endif %}
+            <p>Status: <span class="status-{{ r.status }}">{{ r.status }}</span></p>
+            {% if r.status == 'ACCEPTED' %}
+                <form method="POST" action="{% url 'update_status' r.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Mark as Resolved</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No rescues yet.</p>
+    {% endfor %}
+
+    <script>
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(function(position) {
+                document.querySelectorAll('.accepted-request').forEach(el => {
+                    const requestId = el.dataset.requestId;
+                    fetch(`/emergency/update-location/${requestId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: `latitude=${position.coords.latitude}&longitude=${position.coords.longitude}`
+                    });
+                });
+            });
+        }
+    </script>
+{% endblock %}

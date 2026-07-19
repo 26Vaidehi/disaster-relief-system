@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Available Requests{% endblock %}
+{% block content %}
+    <h2>Available Help Requests</h2>
+    {% for r in requests %}
+        <div class="card">
+            <p><strong>{{ r.disaster_type }}</strong> — by {{ r.victim.username }}</p>
+            <p>{{ r.description }}</p>
+            {% if r.weather %}
+    <p>🌦️ <strong>{{ r.weather.temp }}°C</strong>, {{ r.weather.condition }}
+        <img src="https://openweathermap.org/img/wn/{{ r.weather.icon }}.png" style="height:24px; vertical-align:middle;">
+    </p>
+{% else %}
+    <p style="color:#999; font-size:0.85rem;">Weather data unavailable</p>
+{% endif %}
+            {% if r.image %}
+                <img src="{{ r.image.url }}" style="max-width:250px;">
+            {% endif %}
+            <p>Location: {{ r.latitude }}, {{ r.longitude }}</p>
+            <form method="POST" action="{% url 'accept_request' r.id %}">
+                {% csrf_token %}
+                <button type="submit">Accept This Request</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>No pending requests right now.</p>
+    {% endfor %}
+{% endblock %}

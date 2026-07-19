@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+    <div class="hero">
+    <span class="role-badge">{{ user.role }}</span>
+    <h2>Welcome, {{ user.username }}</h2>
+    <p>Disaster Relief &amp; Emergency Response Dashboard</p>
+</div>
+
+    {% if user.role == 'VICTIM' %}
+        <h3>Victim Dashboard</h3>
+        <p>Need help? Let us know your situation.</p>
+        <a href="{% url 'request_help' %}" class="btn">🆘 Request Help</a>
+        <a href="{% url 'find_shelter' %}" class="btn">📍 Find Nearest Shelter</a>
+        <a href="{% url 'my_requests' %}" class="btn">📋 My Requests</a>
+
+    {% elif user.role == 'VOLUNTEER' %}
+        <h3>Volunteer Dashboard</h3>
+        {% if user.is_verified %}
+            <p>Thank you for volunteering!</p>
+            <a href="{% url 'available_requests' %}" class="btn">📋 View Available Requests</a>
+            <a href="{% url 'my_rescues' %}" class="btn">🚑 My Rescues</a>
+        {% else %}
+            <p><strong>Your account is pending verification by Admin.</strong></p>
+        {% endif %}
+
+    {% elif user.role == 'NGO' %}
+        <h3>NGO Dashboard</h3>
+        {% if user.is_verified %}
+            <a href="{% url 'add_shelter' %}" class="btn">🏠 Add Shelter</a>
+            <a href="{% url 'add_supply' %}" class="btn">🍲 Add Supply</a>
+        {% else %}
+            <p><strong>Your NGO is pending approval by Admin.</strong></p>
+        {% endif %}
+
+    {% elif user.role == 'ADMIN' %}
+        <h3>Admin Dashboard</h3>
+        <a href="{% url 'admin_dashboard' %}" class="btn">📊 Go to Admin Dashboard</a>
+        <a href="/admin/" class="btn">Full Django Admin Panel</a>
+    {% endif %}
+{% endblock %}

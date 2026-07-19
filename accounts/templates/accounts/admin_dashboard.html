@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+    <h2>Admin Dashboard</h2>
+
+    <h3>Pending Volunteers</h3>
+    {% for v in pending_volunteers %}
+        <div class="card">
+            {{ v.username }} ({{ v.email }})
+            <form method="POST" action="{% url 'verify_user' v.id %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Verify</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>No pending volunteers.</p>
+    {% endfor %}
+
+    <h3>Pending NGOs</h3>
+    {% for n in pending_ngos %}
+        <div class="card">
+            {{ n.username }} ({{ n.email }})
+            <form method="POST" action="{% url 'verify_user' n.id %}" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Verify</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>No pending NGOs.</p>
+    {% endfor %}
+
+    <h3>All Help Requests</h3>
+    <table>
+        <tr><th>Victim</th><th>Type</th><th>Status</th><th>Volunteer</th><th>Created</th></tr>
+        {% for r in all_requests %}
+        <tr>
+            <td>{{ r.victim.username }}</td>
+            <td>{{ r.disaster_type }}</td>
+            <td><span class="status-{{ r.status }}">{{ r.status }}</span></td>
+            <td>{{ r.volunteer.username|default:"Not assigned" }}</td>
+            <td>{{ r.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

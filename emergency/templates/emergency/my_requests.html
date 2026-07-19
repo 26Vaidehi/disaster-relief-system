@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}My Requests{% endblock %}
+{% block content %}
+    <h2>My Help Requests</h2>
+    {% for r in requests %}
+        <div class="card">
+            <p><strong>{{ r.disaster_type }}</strong></p>
+            <p>{{ r.description }}</p>
+            <p>Status: <span class="status-{{ r.status }}">{{ r.status }}</span></p>
+            {% if r.status == 'ACCEPTED' %}
+                <a href="{% url 'track_volunteer' r.id %}" class="btn">🚑 Track Volunteer Live</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No requests yet.</p>
+    {% endfor %}
+{% endblock %}
